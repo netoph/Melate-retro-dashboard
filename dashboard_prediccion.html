@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Prediccion Melate Retro 7/39</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0d14;
+            --suf: #111520;
+            --suf2: #161b27;
+            --bor: #1e2535;
+            --acc: #f59e0b;
+            --acc2: #3b82f6;
+            --acc3: #8b5cf6;
+            --acc4: #10b981;
+            --acc5: #ef4444;
+            --txt: #e2e8f0;
+            --dim: #94a3b8;
+            --mut: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(139, 92, 246, .06) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 80% 80%, rgba(59, 130, 246, .06) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(135deg, rgba(139, 92, 246, .12), rgba(59, 130, 246, .08));
+            border-bottom: 1px solid var(--bor);
+            padding: 1.2rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .8rem;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: .62rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--acc3);
+            background: rgba(139, 92, 246, .15);
+            border: 1px solid rgba(139, 92, 246, .3);
+            border-radius: 999px;
+            padding: .2em .8em;
+            margin-bottom: .4rem;
+        }
+
+        h1 {
+            font-size: clamp(1.2rem, 3vw, 1.9rem);
+            font-weight: 900;
+            letter-spacing: -.02em;
+            background: linear-gradient(135deg, #f8fafc 30%, var(--acc) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: .8rem;
+            color: var(--dim);
+            margin-top: .2rem;
+        }
+
+        #cdbox {
+            background: var(--suf);
+            border: 1px solid var(--bor);
+            border-radius: 12px;
+            padding: .8rem 1.2rem;
+            text-align: center;
+            min-width: 190px;
+        }
+
+        .cdlbl {
+            font-size: .65rem;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--mut);
+            margin-bottom: .3rem;
+        }
+
+        #countdown {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--acc);
+        }
+
+        .cddate {
+            font-size: .65rem;
+            color: var(--mut);
+            margin-top: .2rem;
+        }
+
+        nav.tabs {
+            position: relative;
+            z-index: 9;
+            display: flex;
+            gap: .3rem;
+            padding: .8rem 2rem 0;
+            border-bottom: 1px solid var(--bor);
+            background: var(--bg);
+            overflow-x: auto;
+        }
+
+        .tb {
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: .04em;
+            padding: .5rem 1.1rem;
+            border-radius: 8px 8px 0 0;
+            border: 1px solid transparent;
+            border-bottom: none;
+            background: transparent;
+            color: var(--mut);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .15s;
+        }
+
+        .tb:hover {
+            color: var(--txt);
+            background: var(--suf2);
+        }
+
+        .tb.active {
+            background: var(--suf);
+            border-color: var(--bor);
+            color: var(--txt);
+            border-bottom: 2px solid var(--acc);
+        }
+
+        .pane {
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pane.active {
+            display: block;
+        }
+
+        .grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.1rem;
+        }
+
+        .s5 {
+            grid-column: span 5;
+        }
+
+        .s7 {
+            grid-column: span 7;
+        }
+
+        .s4 {
+            grid-column: span 4;
+        }
+
+        .s8 {
+            grid-column: span 8;
+        }
+
+        .s12 {
+            grid-column: span 12;
+        }
+
+        @media(max-width:1100px) {
+
+            .s5,
+            .s7,
+            .s4,
+            .s8 {
+                grid-column: span 12;
+            }
+        }
+
+        .card {
+            background: var(--suf);
+            border: 1px solid var(--bor);
+            border-radius: 14px;
+            padding: 1.25rem;
+            animation: fi .35s ease both;
+        }
+
+        .ct {
+            font-size: .66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            margin-bottom: .9rem;
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        @keyframes fi {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .ball {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            font-size: .8rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            border: 2px solid transparent;
+            transition: transform .15s;
+            cursor: default;
+            flex-shrink: 0;
+        }
+
+        .ball:hover {
+            transform: scale(1.12);
+        }
+
+        .bh {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+            border-color: rgba(245, 158, 11, .5);
+            box-shadow: 0 2px 10px rgba(245, 158, 11, .35);
+        }
+
+        .bw {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            border-color: rgba(59, 130, 246, .4);
+        }
+
+        .bc {
+            background: var(--suf2);
+            color: var(--dim);
+            border-color: var(--bor);
+        }
+
+        .bp {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: #fff;
+        }
+
+        .bsel {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+            border-color: #f59e0b;
+            box-shadow: 0 0 12px rgba(245, 158, 11, .5);
+        }
+
+        .bpk {
+            width: 2.2rem;
+            height: 2.2rem;
+            font-size: .8rem;
+            cursor: pointer;
+            background: var(--suf2);
+            color: var(--dim);
+            border: 1.5px solid var(--bor);
+        }
+
+        .bpk:hover {
+            border-color: var(--acc);
+            color: var(--txt);
+        }
+
+        .fg {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: .55rem;
+            margin-top: .3rem;
+        }
+
+        .fi2 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .3rem;
+        }
+
+        .fbw {
+            width: 100%;
+            background: var(--suf2);
+            border-radius: 3px;
+            height: 4px;
+            overflow: hidden;
+        }
+
+        .fb {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--acc), #fbbf24);
+        }
+
+        .fp {
+            font-size: .58rem;
+            color: var(--mut);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .cc {
+            display: flex;
+            flex-direction: column;
+            gap: .4rem;
+        }
+
+        .cr {
+            display: flex;
+            align-items: flex-end;
+            gap: .8rem;
+        }
+
+        .cl {
+            font-size: .6rem;
+            color: var(--dim);
+            font-weight: 600;
+            width: 5.5rem;
+            flex-shrink: 0;
+        }
+
+        .cbs {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            flex: 1;
+            height: 48px;
+        }
+
+        .cbc {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .cb {
+            width: 100%;
+            border-radius: 2px 2px 0 0;
+            min-width: 14px;
+            transition: height .6s;
+        }
+
+        .cn {
+            font-size: .5rem;
+            color: var(--mut);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .hmap {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: .3rem;
+            margin-top: .4rem;
+        }
+
+        .hc {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .hb {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 6px;
+            font-size: .65rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            border: 1px solid transparent;
+            transition: transform .15s;
+            cursor: pointer;
+            min-width: 24px;
+            min-height: 24px;
+        }
+
+        .hb:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        .hn {
+            font-size: .48rem;
+            color: var(--mut);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .tgg {
+            display: flex;
+            gap: .25rem;
+            margin-bottom: .6rem;
+        }
+
+        .tg {
+            font-size: .63rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            padding: .28em .7em;
+            border-radius: 5px;
+            border: 1px solid var(--bor);
+            background: transparent;
+            color: var(--mut);
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .tg.active {
+            background: var(--acc2);
+            border-color: var(--acc2);
+            color: #fff;
+        }
+
+        .tg:hover:not(.active) {
+            border-color: var(--acc2);
+            color: var(--txt);
+        }
+
+        .hleg {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-top: .6rem;
+            font-size: .62rem;
+            color: var(--mut);
+        }
+
+        .hleg-g {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #1e2535, #3b82f6, #f59e0b);
+        }
+
+        .sg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .6rem;
+            margin-bottom: .9rem;
+        }
+
+        .sc {
+            background: var(--suf2);
+            border-radius: 8px;
+            padding: .65rem;
+            text-align: center;
+            border: 1px solid var(--bor);
+        }
+
+        .sv {
+            font-size: 1.4rem;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1;
+            margin-bottom: .2rem;
+        }
+
+        .sl {
+            font-size: .58rem;
+            text-transform: uppercase;
+            letter-spacing: .09em;
+            color: var(--mut);
+        }
+
+        .dc {
+            display: flex;
+            flex-direction: column;
+            gap: .35rem;
+        }
+
+        .dr {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            font-size: .68rem;
+        }
+
+        .dl {
+            width: 2rem;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--dim);
+        }
+
+        .dbw {
+            flex: 1;
+            background: var(--suf2);
+            border-radius: 2px;
+            height: 13px;
+            overflow: hidden;
+        }
+
+        .db {
+            height: 100%;
+            border-radius: 2px;
+            transition: width .7s;
+        }
+
+        .dct {
+            width: 2.5rem;
+            color: var(--mut);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .62rem;
+        }
+
+        .slist {
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+        }
+
+        .srow {
+            background: var(--suf2);
+            border: 1px solid var(--bor);
+            border-radius: 10px;
+            padding: .6rem .9rem;
+            display: flex;
+            align-items: center;
+            gap: .9rem;
+            flex-wrap: wrap;
+        }
+
+        .scon {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--acc2);
+            min-width: 3.2rem;
+        }
+
+        .sfec {
+            font-size: .68rem;
+            color: var(--mut);
+            min-width: 6rem;
+        }
+
+        .sballs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .25rem;
+            flex: 1;
+        }
+
+        .sballs .ball {
+            width: 1.8rem;
+            height: 1.8rem;
+            font-size: .7rem;
+        }
+
+        .ssuma {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .7rem;
+            color: var(--mut);
+            background: var(--suf);
+            border: 1px solid var(--bor);
+            border-radius: 5px;
+            padding: .1em .5em;
+        }
+
+        .prose {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .ps {
+            margin-bottom: 2rem;
+        }
+
+        .ph2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--txt);
+            margin-bottom: .6rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .pp {
+            font-size: .85rem;
+            line-height: 1.7;
+            color: var(--dim);
+            margin-bottom: .5rem;
+        }
+
+        .pbadge {
+            display: inline-block;
+            font-size: .65rem;
+            font-weight: 600;
+            background: rgba(59, 130, 246, .12);
+            border: 1px solid rgba(59, 130, 246, .25);
+            color: var(--acc2);
+            border-radius: 5px;
+            padding: .2em .6em;
+            margin: .15rem;
+        }
+
+        .tl {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .tli {
+            display: flex;
+            gap: 1.2rem;
+            padding-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .tli::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 28px;
+            bottom: 0;
+            width: 1px;
+            background: var(--bor);
+        }
+
+        .tli:last-child::before {
+            display: none;
+        }
+
+        .tld {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .75rem;
+            font-weight: 700;
+            border: 2px solid;
+        }
+
+        .tlb {
+            flex: 1;
+            padding-top: .2rem;
+        }
+
+        .tlt {
+            font-size: .88rem;
+            font-weight: 700;
+            color: var(--txt);
+            margin-bottom: .25rem;
+        }
+
+        .tlds {
+            font-size: .78rem;
+            line-height: 1.6;
+            color: var(--dim);
+        }
+
+        .tltg {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .25rem;
+            margin-top: .4rem;
+        }
+
+        .fw {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .fi3 {
+            background: var(--suf);
+            border: 1px solid var(--bor);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            font-size: .83rem;
+            color: var(--dim);
+            line-height: 1.7;
+        }
+
+        .fi3 strong {
+            color: var(--txt);
+        }
+
+        .pks {
+            background: var(--suf);
+            border: 1px solid var(--bor);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .pkt {
+            font-size: .7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--acc);
+            margin-bottom: .8rem;
+        }
+
+        .pkg {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            gap: .3rem;
+            margin-bottom: 1rem;
+        }
+
+        .sdis {
+            display: flex;
+            gap: .5rem;
+            align-items: center;
+            min-height: 2.5rem;
+            flex-wrap: wrap;
+            padding: .5rem;
+            background: var(--suf2);
+            border-radius: 8px;
+            border: 1px solid var(--bor);
+        }
+
+        .shi {
+            font-size: .72rem;
+            color: var(--mut);
+        }
+
+        .fbtn {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            margin-top: .8rem;
+            padding: .55rem 1.2rem;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--acc3), #7c3aed);
+            border: none;
+            color: #fff;
+            font-size: .8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity .15s, transform .15s;
+        }
+
+        .fbtn:hover:not(:disabled) {
+            opacity: .9;
+            transform: translateY(-1px);
+        }
+
+        .fbtn:disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+
+        .fbtn.sec {
+            background: var(--suf2);
+            border: 1px solid var(--bor);
+            color: var(--dim);
+        }
+
+        .cgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: .75rem;
+            margin-top: 1rem;
+        }
+
+        .ccard {
+            background: var(--suf2);
+            border: 1px solid var(--bor);
+            border-radius: 10px;
+            padding: .75rem 1rem;
+        }
+
+        .ch {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: .5rem;
+        }
+
+        .cnum {
+            font-size: .65rem;
+            font-weight: 700;
+            color: var(--mut);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .csco {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .72rem;
+            color: var(--acc4);
+        }
+
+        .cballs {
+            display: flex;
+            gap: .25rem;
+            flex-wrap: wrap;
+        }
+
+        .cballs .ball {
+            width: 2rem;
+            height: 2rem;
+            font-size: .78rem;
+        }
+
+        .csum {
+            font-size: .65rem;
+            color: var(--mut);
+            margin-top: .35rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .ncw {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-top: .6rem;
+        }
+
+        .ncw label {
+            font-size: .72rem;
+            color: var(--dim);
+        }
+
+        .ncw input[type=range] {
+            flex: 1;
+            accent-color: var(--acc3);
+        }
+
+        .ncw span {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .75rem;
+            color: var(--txt);
+            min-width: 2rem;
+        }
+
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 1.2rem;
+            font-size: .62rem;
+            color: var(--mut);
+            border-top: 1px solid var(--bor);
+        }
+
+        .gbdg {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            background: var(--suf);
+            border: 1px solid var(--bor);
+            border-radius: 5px;
+            padding: .25em .7em;
+        }
+
+        [data-tip] {
+            position: relative;
+            cursor: help;
+        }
+
+        [data-tip]:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: calc(100% + 4px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e2535;
+            border: 1px solid var(--bor);
+            border-radius: 5px;
+            padding: .25em .55em;
+            font-size: .58rem;
+            white-space: nowrap;
+            color: var(--dim);
+            z-index: 100;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div>
+            <div class="tag">Fenix Interferencia v2.0</div>
+            <h1>Prediccion Melate Retro - <span id="nc">Concurso 1610</span></h1>
+            <p class="subtitle">Motor de analisis historico - Melate Retro 7/39</p>
+        </div>
+        <div id="cdbox">
+            <div class="cdlbl">proximo sorteo</div>
+            <div id="countdown">--:--:--</div>
+            <div class="cddate">Sab 21 Feb 2026 - 21:00 h</div>
+        </div>
+    </header>
+    <nav class="tabs">
+        <button class="tb active" onclick="ST('db',this)">Dashboard</button>
+        <button class="tb" onclick="ST('mo',this)">Sobre el Modelo</button>
+        <button class="tb" onclick="ST('hi',this)">Historia de Modelos</button>
+        <button class="tb" onclick="ST('fr',this)">Francotirador</button>
+    </nav>
+
+    <div id="pdb" class="pane active">
+        <div class="grid">
+            <div class="card s5">
+                <div class="ct"><span class="dot" style="background:#f59e0b"></span><span style="color:#f59e0b">Motor
+                        Fenix</span><span style="color:var(--mut)">- Top 15</span></div>
+                <div id="fg" class="fg"></div>
+                <div style="margin-top:.8rem;font-size:.62rem;color:var(--mut)">Wave - Decay - Lag - Turbo - Memoria
+                    historica</div>
+            </div>
+            <div class="card s7">
+                <div class="ct"><span class="dot" style="background:#8b5cf6"></span><span
+                        style="color:#8b5cf6">Descomposicion Fenix</span><span style="color:var(--mut)">- Top 10</span>
+                </div>
+                <div id="cch" class="cc"></div>
+            </div>
+            <div class="card s12">
+                <div class="ct"><span class="dot" style="background:#3b82f6"></span><span style="color:#3b82f6">Heatmap
+                        Bolas 1-39</span></div>
+                <div class="tgg">
+                    <button class="tg active" id="bfh" onclick="SH('f')">Fenix Score</button>
+                    <button class="tg" id="bfr" onclick="SH('q')">Frecuencia</button>
+                    <button class="tg" id="brc" onclick="SH('r')">Recencia</button>
+                </div>
+                <div id="hmap" class="hmap"></div>
+                <div class="hleg"><span>Bajo</span>
+                    <div class="hleg-g"></div><span>Alto</span>
+                </div>
+            </div>
+            <div class="card s4">
+                <div class="ct"><span class="dot" style="background:#10b981"></span><span style="color:#10b981">Backtest
+                        Fenix+Levy</span><span style="color:var(--mut)">800-1609</span></div>
+                <div class="sg" id="sg"></div>
+                <div
+                    style="font-size:.62rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.45rem">
+                    Distribucion Best Hits</div>
+                <div class="dc" id="dc"></div>
+            </div>
+            <div class="card s8">
+                <div class="ct"><span class="dot" style="background:#64748b"></span><span
+                        style="color:var(--dim)">Ultimos 10 Sorteos</span></div>
+                <div id="slist" class="slist"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pmo" class="pane">
+        <div class="prose">
+            <div class="ps">
+                <div class="ph2">Que es el Motor Fenix?</div>
+                <p class="pp">El Motor Fenix es un sistema de analisis estadistico para Melate Retro (7/39). No predice
+                    el futuro: identifica <strong>patrones de comportamiento historico</strong> en la secuencia de
+                    sorteos y construye una distribucion de probabilidad candidata para el siguiente draw.</p>
+                <p class="pp">Combina cuatro capas de analisis que trabajan en paralelo, cada una capturando un aspecto
+                    distinto del historial.</p>
+            </div>
+            <div class="ps">
+                <div class="ph2">Componentes del motor</div>
+                <div style="display:flex;flex-direction:column;gap:.9rem;margin-top:.3rem;">
+                    <div style="background:var(--suf2);border:1px solid var(--bor);border-radius:10px;padding:1rem;">
+                        <div style="font-size:.8rem;font-weight:700;color:#3b82f6;margin-bottom:.3rem">Wave Interference
+                        </div>
+                        <p class="pp" style="margin:0">Analiza los ultimos N sorteos con una funcion de ponderacion
+                            gaussiana. Las bolas que aparecen consistentemente en la ventana reciente reciben mayor
+                            score.</p>
+                    </div>
+                    <div style="background:var(--suf2);border:1px solid var(--bor);border-radius:10px;padding:1rem;">
+                        <div style="font-size:.8rem;font-weight:700;color:#8b5cf6;margin-bottom:.3rem">Decay Score</div>
+                        <p class="pp" style="margin:0">Asigna peso exponencial decreciente a cada aparicion historica.
+                            Las apariciones recientes valen mas. Modela la "memoria corta" del sistema.</p>
+                    </div>
+                    <div style="background:var(--suf2);border:1px solid var(--bor);border-radius:10px;padding:1rem;">
+                        <div style="font-size:.8rem;font-weight:700;color:#10b981;margin-bottom:.3rem">Lag Resonance
+                        </div>
+                        <p class="pp" style="margin:0">Evalua que bolas aparecieron N sorteos atras (rango
+                            configurable). Captura ciclos de reaparicion y patrones de "rebote" periodico.</p>
+                    </div>
+                    <div style="background:var(--suf2);border:1px solid var(--bor);border-radius:10px;padding:1rem;">
+                        <div style="font-size:.8rem;font-weight:700;color:#f59e0b;margin-bottom:.3rem">Turbo Boost</div>
+                        <p class="pp" style="margin:0">Amplifica el score de las bolas mas frecuentes del historial
+                            completo. Actua como sesgo hacia los numeros estadisticamente mas activos del juego.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="ps">
+                <div class="ph2">Generacion - Levy Flight</div>
+                <p class="pp">Una vez calculada la distribucion combinada, el motor usa <strong>vuelo de Levy</strong>
+                    para generar miles de combinaciones candidatas. Este proceso estocastico (inspirado en el forrajeo
+                    animal) permite explorar el espacio de combinaciones de forma eficiente: concentrado en zonas de
+                    alta probabilidad pero con saltos ocasionales para diversificar. Cada combinacion pasa un filtro de
+                    suma.</p>
+            </div>
+            <div class="ps">
+                <div class="ph2">Rendimiento historico (backtest)</div>
+                <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">
+                    <span class="pbadge">Media best hits: <strong>4.207 / 7</strong></span>
+                    <span class="pbadge">3+ aciertos: 99.5%</span>
+                    <span class="pbadge">4+ aciertos: 97.4%</span>
+                    <span class="pbadge">5+ aciertos: 24.1%</span>
+                    <span class="pbadge">Maximo: 6 aciertos</span>
+                </div>
+                <p class="pp" style="margin-top:.7rem;font-style:italic;color:var(--mut)">Nota: backtest usa datos
+                    historicos. Resultados pasados no garantizan rendimiento futuro.</p>
+            </div>
+            <div class="ps">
+                <div class="ph2">Francotirador</div>
+                <p class="pp">El algoritmo Francotirador permite anclar 3 numeros de eleccion propia y genera
+                    combinaciones completas de 7 que siempre los incluyen. El motor selecciona los 4 numeros
+                    complementarios optimizando el score Fenix y la diversidad.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="phi" class="pane">
+        <div class="prose">
+            <div class="ps">
+                <div class="ph2">Evolucion del sistema de prediccion</div>
+                <p class="pp">El proyecto comenzo como analisis estadistico simple y evoluciono hacia un sistema hibrido
+                    de multiples capas.</p>
+            </div>
+            <div class="tl">
+                <div class="tli">
+                    <div class="tld" style="background:rgba(100,116,139,.15);border-color:#475569;color:#94a3b8">1</div>
+                    <div class="tlb">
+                        <div class="tlt">Analisis de frecuencia simple</div>
+                        <div class="tlds">El primer enfoque. Se calculaba la frecuencia historica de cada bola y se
+                            elegian las mas comunes. Sin capacidad de capturar patrones temporales.</div>
+                        <div class="tltg"><span class="pbadge" style="color:#ef4444">Descartado</span><span
+                                class="pbadge">Base del Turbo Boost</span></div>
+                    </div>
+                </div>
+                <div class="tli">
+                    <div class="tld" style="background:rgba(100,116,139,.15);border-color:#475569;color:#94a3b8">2</div>
+                    <div class="tlb">
+                        <div class="tlt">Analisis de recencia y ausencia</div>
+                        <div class="tlds">Hipotesis: bolas ausentes "deben" aparecer pronto (Falacia del Jugador). El
+                            analisis mostro que no existe memoria en el sorteo. La recencia si tiene valor como senal
+                            auxiliar.</div>
+                        <div class="tltg"><span class="pbadge" style="color:#ef4444">Hipotesis refutada</span><span
+                                class="pbadge">Integrado como senal secundaria</span></div>
+                    </div>
+                </div>
+                <div class="tli">
+                    <div class="tld" style="background:rgba(245,158,11,.15);border-color:#d97706;color:#f59e0b">3</div>
+                    <div class="tlb">
+                        <div class="tlt">Pendulo cuantico - prediccion de suma</div>
+                        <div class="tlds">Modelo dedicado a predecir el rango de suma del proximo sorteo. Permitio
+                            definir el filtro de suma que descarta combinaciones extremas. Contribucion significativa al
+                            pipeline.</div>
+                        <div class="tltg"><span class="pbadge" style="color:#10b981">Integrado</span><span
+                                class="pbadge">Filtro de suma activo</span></div>
+                    </div>
+                </div>
+                <div class="tli">
+                    <div class="tld" style="background:rgba(59,130,246,.15);border-color:#2563eb;color:#3b82f6">4</div>
+                    <div class="tlb">
+                        <div class="tlt">Modelos fisicos - interferencia de ondas</div>
+                        <div class="tlds">Tratando cada bola como una onda con fase y amplitud, se buscaron
+                            interferencias constructivas. Fue la base del componente Wave Interference del motor Fenix.
+                        </div>
+                        <div class="tltg"><span class="pbadge" style="color:#10b981">Nucleo del motor actual</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tli">
+                    <div class="tld" style="background:rgba(139,92,246,.15);border-color:#7c3aed;color:#8b5cf6">5</div>
+                    <div class="tlb">
+                        <div class="tlt">Redes neuronales MLP</div>
+                        <div class="tlds">Se entrenaron MLP con el historial. El ruido inherente del sorteo causo
+                            sobreajuste: capturaban artefactos del dataset, no el sorteo real. Los resultados en
+                            walk-forward fueron inconsistentes.</div>
+                        <div class="tltg"><span class="pbadge" style="color:#ef4444">Descartado</span><span
+                                class="pbadge">Sobreajuste severo</span></div>
+                    </div>
+                </div>
+                <div class="tli">
+                    <div class="tld" style="background:rgba(245,158,11,.15);border-color:#d97706;color:#f59e0b">6</div>
+                    <div class="tlb">
+                        <div class="tlt">Motor de Sets - Caballero Pool</div>
+                        <div class="tlds">Agrupacion de bolas en conjuntos con caracteristicas compartidas. El motor
+                            generaba tickets eligiendo sets en lugar de bolas individuales. Buena idea estructural,
+                            dificil de optimizar.</div>
+                        <div class="tltg"><span class="pbadge" style="color:#f59e0b">Parcialmente integrado</span><span
+                                class="pbadge">Influye en Francotirador</span></div>
+                    </div>
+                </div>
+                <div class="tli">
+                    <div class="tld" style="background:rgba(16,185,129,.15);border-color:#059669;color:#10b981">7</div>
+                    <div class="tlb">
+                        <div class="tlt">Optimizacion bayesiana de hiperparametros</div>
+                        <div class="tlds">Hyperopt con TPE para optimizar automaticamente los hiperparametros del motor.
+                            Walk-Forward de 10 sorteos como metrica de validacion. Mejores resultados de backtest hasta
+                            la fecha.</div>
+                        <div class="tltg"><span class="pbadge" style="color:#10b981">Sistema actual</span><span
+                                class="pbadge">Walk-Forward validado</span></div>
+                    </div>
+                </div>
+                <div class="tli">
+                    <div class="tld" style="background:rgba(245,158,11,.15);border-color:#d97706;color:#f59e0b">8</div>
+                    <div class="tlb">
+                        <div class="tlt">Levy Flight para generacion de tickets</div>
+                        <div class="tlds">Reemplazo el muestreo aleatorio puro. Combina muestreo ponderado con saltos de
+                            Levy desde tickets del archivo, explorando el espacio de combinaciones como un predador
+                            optimizando rutas de busqueda.</div>
+                        <div class="tltg"><span class="pbadge" style="color:#10b981">Motor actual</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pfr" class="pane">
+        <div class="fw">
+            <div class="fi3"><strong>Algoritmo Francotirador</strong><br><br>Selecciona exactamente <strong>3 numeros
+                    ancla</strong>. El motor Fenix elegira los <strong>4 complementarios</strong> optimos para cada
+                combinacion, basandose en el analisis historico. Las combinaciones siempre contienen tus 3 numeros fijos
+                con distintos complementos para maximizar cobertura.</div>
+            <div class="pks">
+                <div class="pkt">Selecciona tus 3 numeros ancla</div>
+                <div id="pg" class="pkg"></div>
+                <div style="font-size:.7rem;color:var(--mut);margin-bottom:.5rem">Numeros seleccionados (max. 3):</div>
+                <div id="sd" class="sdis"><span class="shi">Haz clic en los numeros de arriba...</span></div>
+                <div class="ncw"><label>Combinaciones:</label><input id="ncs" type="range" min="5" max="30" value="12"
+                        oninput="document.getElementById('ncv').textContent=this.value"><span id="ncv">12</span></div>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                    <button class="fbtn" id="bgen" onclick="GF()" disabled>Generar combinaciones</button>
+                    <button class="fbtn sec" onclick="CLR()">Limpiar</button>
+                </div>
+            </div>
+            <div id="fres"></div>
+        </div>
+    </div>
+
+    <footer><span class="gbdg">Fenix v2.0 - <span id="gat"></span> - Melate Retro 7/39</span></footer>
+
+    <script>
+        var D = null;
+        function ST(id, btn) { document.querySelectorAll('.pane').forEach(function (p) { p.classList.remove('active'); }); document.querySelectorAll('.tb').forEach(function (b) { b.classList.remove('active'); }); document.getElementById('p' + id).classList.add('active'); btn.classList.add('active'); }
+        function IC() {
+            var draw = new Date('2026-02-21T21:00:00-06:00');
+            function tick() {
+                var diff = draw - new Date();
+                if (diff <= 0) { document.getElementById('countdown').textContent = 'SORTEADO'; return; }
+                var d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+                document.getElementById('countdown').textContent = (d > 0 ? d + 'd ' : '') + ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2) + ':' + ('0' + s).slice(-2);
+            }
+            tick(); setInterval(tick, 1000);
+        }
+        function NM(arr) { var mn = Math.min.apply(null, arr), mx = Math.max.apply(null, arr); if (mx === mn) return arr.map(function () { return 0.5; }); return arr.map(function (v) { return (v - mn) / (mx - mn); }); }
+        function CC(t) {
+            if (t < 0.35) return { bg: 'hsl(220,' + (25 + t * 20) + '%,' + (16 + t * 8) + '%)', col: '#475569' };
+            if (t < 0.65) return { bg: 'hsl(' + (220 - t * 140) + ',55%,' + (24 + t * 12) + '%)', col: '#94a3b8' };
+            return { bg: 'hsl(38,' + (80 + t * 15) + '%,' + (36 + t * 18) + '%)', col: '#000' };
+        }
+        function RF() {
+            var g = document.getElementById('fg'), balls = D.fenix.top15_balls, pcts = D.fenix.top15_pct;
+            g.innerHTML = balls.map(function (b, i) {
+                var cls = i === 0 ? 'bh' : i < 5 ? 'bw' : 'bc';
+                return '<div class="fi2"><div class="ball ' + cls + '" data-tip="' + b + ': ' + pcts[i] + '%">' + b + '</div><div class="fbw"><div class="fb" style="width:' + pcts[i] + '%"></div></div><div class="fp">' + pcts[i] + '%</div></div>';
+            }).join('');
+        }
+        function RC() {
+            var c = document.getElementById('cch');
+            var aS = D.fenix.all_scores_pct;
+            var wS = NM(D.wave_scores), dS = NM(D.decay_scores), lS = NM(D.lag_scores);
+            var top10 = D.fenix.top15_balls.slice(0, 10).map(function (b) { return b - 1; });
+            var comps = [
+                { n: 'Fenix Total', v: top10.map(function (i) { return aS[i] / 100; }), col: '#f59e0b' },
+                { n: 'Wave', v: top10.map(function (i) { return wS[i]; }), col: '#3b82f6' },
+                { n: 'Decay', v: top10.map(function (i) { return dS[i]; }), col: '#8b5cf6' },
+                { n: 'Lag', v: top10.map(function (i) { return lS[i]; }), col: '#10b981' }
+            ];
+            c.innerHTML = comps.map(function (comp) {
+                var bars = top10.map(function (idx, j) {
+                    return '<div class="cbc"><div class="cb" style="height:' + Math.max(4, comp.v[j] * 44) + 'px;background:' + comp.col + ';opacity:' + (0.35 + comp.v[j] * 0.65) + '"></div><div class="cn">' + (idx + 1) + '</div></div>';
+                }).join('');
+                return '<div class="cr"><div class="cl" style="color:' + comp.col + '">' + comp.n + '</div><div class="cbs">' + bars + '</div></div>';
+            }).join('');
+        }
+        var curH = 'f';
+        function SH(m) { curH = m;['f', 'q', 'r'].forEach(function (x) { var ids = { 'f': 'bfh', 'q': 'bfr', 'r': 'brc' }; document.getElementById(ids[x]).classList.toggle('active', x === m); }); RH(); }
+        function RH() {
+            var vals = curH === 'f' ? D.fenix.all_scores_pct : curH === 'q' ? D.frequency : D.recency.map(function (r) { return -r; });
+            var norm = NM(vals); var top15 = D.fenix.top15_balls;
+            document.getElementById('hmap').innerHTML = Array.from({ length: 39 }, function (_, i) {
+                var b = i + 1, t = norm[i], st = CC(t);
+                var ring = top15.indexOf(b) >= 0 ? 'border:2px solid #f59e0b;' : '';
+                var tip = curH === 'f' ? 'Score: ' + D.fenix.all_scores_pct[i] + '%' : curH === 'q' ? D.frequency[i] + ' veces' : 'Ausente: ' + D.recency[i] + ' sorteos';
+                return '<div class="hc"><div class="hb" style="background:' + st.bg + ';color:' + st.col + ';' + ring + '" data-tip="' + tip + '">' + b + '</div></div>';
+            }).join('');
+        }
+        function RBT() {
+            var bt = D.backtest;
+            document.getElementById('sg').innerHTML = [
+                { v: bt.draws_evaluated, l: 'Sorteos evaluados', c: 'var(--txt)' },
+                { v: bt.avg_best_hits.toFixed(3), l: 'Media best hits', c: '#f59e0b' },
+                { v: bt.ge4_pct + '%', l: '4+ hits', c: '#10b981' },
+                { v: bt.ge5_pct + '%', l: '5+ hits', c: '#8b5cf6' }
+            ].map(function (s) { return '<div class="sc"><div class="sv" style="color:' + s.c + '">' + s.v + '</div><div class="sl">' + s.l + '</div></div>'; }).join('');
+            var clrs = { '0': '#ef4444', '3': '#64748b', '4': '#3b82f6', '5': '#f59e0b', '6': '#10b981', '7': '#8b5cf6' };
+            var tot = Object.values(bt.dist).reduce(function (a, b) { return a + b; }, 0);
+            document.getElementById('dc').innerHTML = Object.entries(bt.dist).filter(function (e) { return e[1] > 0; }).map(function (e) {
+                var k = e[0], v = e[1], p = (v / tot * 100).toFixed(1);
+                return '<div class="dr"><div class="dl">' + k + '</div><div class="dbw"><div class="db" style="width:' + p + '%;background:' + (clrs[k] || '#64748b') + '"></div></div><div class="dct">' + v + '</div></div>';
+            }).join('');
+        }
+        function RL() {
+            var top15 = D.fenix.top15_balls;
+            document.getElementById('slist').innerHTML = D.last10.map(function (row) {
+                var fecha = row.fecha.replace(' 00:00', '');
+                var balls = row.balls.map(function (b) { return '<div class="ball ' + (top15.indexOf(b) >= 0 ? 'bh' : 'bc') + '">' + b + '</div>'; }).join('');
+                return '<div class="srow"><span class="scon">' + row.concurso + '</span><span class="sfec">' + fecha + '</span><div class="sballs">' + balls + '</div><span class="ssuma">S ' + row.suma + '</span></div>';
+            }).join('');
+        }
+        var SEL = [];
+        function IP() {
+            var g = document.getElementById('pg');
+            g.innerHTML = Array.from({ length: 39 }, function (_, i) {
+                var b = i + 1;
+                return '<div class="ball bpk" id="pk' + b + '" onclick="TP(' + b + ')">' + b + '</div>';
+            }).join('');
+        }
+        function TP(b) {
+            var idx = SEL.indexOf(b);
+            if (idx >= 0) { SEL.splice(idx, 1); }
+            else if (SEL.length < 3) { SEL.push(b); }
+            UP();
+        }
+        function UP() {
+            for (var b = 1; b <= 39; b++) {
+                var el = document.getElementById('pk' + b); if (!el) continue;
+                if (SEL.indexOf(b) >= 0) { el.className = 'ball bsel'; }
+                else if (SEL.length >= 3) { el.className = 'ball bpk'; el.style.opacity = '.35'; }
+                else { el.className = 'ball bpk'; el.style.opacity = ''; }
+            }
+            var disp = document.getElementById('sd');
+            if (SEL.length === 0) { disp.innerHTML = '<span class="shi">Haz clic en los numeros de arriba...</span>'; }
+            else {
+                var s = [].concat(SEL).sort(function (a, b) { return a - b; });
+                disp.innerHTML = s.map(function (b) { return '<div class="ball bsel">' + b + '</div>'; }).join('');
+                if (SEL.length < 3) disp.innerHTML += '<span class="shi" style="margin-left:.5rem">Selecciona ' + (3 - SEL.length) + ' mas...</span>';
+            }
+            document.getElementById('bgen').disabled = (SEL.length !== 3);
+        }
+        function CLR() { SEL = []; UP(); document.getElementById('fres').innerHTML = ''; }
+        function GF() {
+            if (!D || SEL.length !== 3) return;
+            var anc = [].concat(SEL).sort(function (a, b) { return a - b; });
+            var nc = parseInt(document.getElementById('ncs').value);
+            var sc = D.fenix.all_scores_pct;
+            var rem = [];
+            for (var b = 1; b <= 39; b++) { if (anc.indexOf(b) < 0) rem.push({ b: b, s: sc[b - 1] }); }
+            rem.sort(function (a, b) { return b.s - a.s; });
+            var pool = rem.slice(0, 20);
+            var combos = [], seen = {};
+            for (var at = 0; at < nc * 15 && combos.length < nc; at++) {
+                var picks = [], avail = pool.slice();
+                for (var k = 0; k < 4 && avail.length > 0; k++) {
+                    var noise = 0.3, tw = avail.reduce(function (s, x) { return s + x.s + noise; }, 0);
+                    var r = Math.random() * tw, cw = 0, ch = avail[0];
+                    for (var ai = 0; ai < avail.length; ai++) { cw += avail[ai].s + noise; if (r <= cw) { ch = avail[ai]; break; } }
+                    picks.push(ch.b); avail.splice(avail.indexOf(ch), 1);
+                }
+                if (picks.length < 4) continue;
+                var combo = anc.concat(picks).sort(function (a, b) { return a - b; });
+                var key = combo.join(',');
+                if (seen[key]) continue; seen[key] = 1;
+                var suma = combo.reduce(function (s, v) { return s + v; }, 0);
+                if (suma < 70 || suma > 210) continue;
+                var cs = picks.reduce(function (s, b) { return s + sc[b - 1]; }, 0) / 4;
+                combos.push({ combo: combo, suma: suma, cs: cs.toFixed(1) });
+            }
+            combos.sort(function (a, b) { return b.cs - a.cs; });
+            var top15 = D.fenix.top15_balls;
+            var html = '<div style="margin-bottom:.8rem;font-size:.7rem;color:var(--dim)">Ancla: <strong style="color:var(--acc)">' + anc.join(' - ') + '</strong> - ' + combos.length + ' combinaciones generadas</div>';
+            html += '<div class="cgrid">' + combos.map(function (c, i) {
+                var bs = c.combo.map(function (b) {
+                    var cls = anc.indexOf(b) >= 0 ? 'bh' : top15.indexOf(b) >= 0 ? 'bw' : 'bc';
+                    return '<div class="ball ' + cls + '">' + b + '</div>';
+                }).join('');
+                return '<div class="ccard"><div class="ch"><span class="cnum">#' + (i + 1) + '</span><span class="csco">Score: ' + c.cs + '</span></div><div class="cballs">' + bs + '</div><div class="csum">Suma = ' + c.suma + '</div></div>';
+            }).join('') + '</div>';
+            document.getElementById('fres').innerHTML = html;
+        }
+        async function LD() {
+  // 1. Try API endpoint (when deployed on server)
+  try {
+    const resp = await fetch('/api/data');
+    if (resp.ok) { D = await resp.json(); }
+  } catch(e) { /* running locally — use embedded data */ }
+  // 2. Fallback to embedded data (local file:// mode)
+  if (!D) { D = window.__DASHBOARD_DATA__ || null; }
+  if (!D) {
+    document.body.innerHTML = '<div style="padding:4rem;text-align:center;color:#ef4444">Ejecuta generate_dashboard_data.py primero.</div>';
+    return;
+  }
+  document.getElementById('nc').textContent = 'Concurso ' + D.concurso_prediccion;
+  document.getElementById('gat').textContent = D.generated_at;
+  IC(); RF(); RC(); RH(); RBT(); RL(); IP();
+}
+window.addEventListener('DOMContentLoaded', LD);
+    </script>
+
+<script id="__data__">
+window.__DASHBOARD_DATA__ = {"concurso_prediccion": 1610, "ultimo_concurso": 1609, "generated_at": "2026-02-20 00:40", "fenix": {"top15_balls": [7, 39, 10, 34, 15, 24, 29, 13, 2, 35, 32, 26, 11, 12, 20], "top15_pct": [100.0, 86.9, 76.9, 74.3, 70.9, 68.3, 65.8, 65.2, 63.2, 61.5, 58.8, 58.5, 57.7, 57.3, 46.6], "all_scores_pct": [42.9, 63.2, 15.9, 35.6, 34.9, 28.5, 100.0, 22.7, 19.2, 76.9, 57.7, 57.3, 65.2, 12.3, 70.9, 11.6, 45.4, 41.0, 10.8, 46.6, 34.5, 37.4, 19.6, 68.3, 43.3, 58.5, 44.9, 40.2, 65.8, 17.9, 46.1, 58.8, 17.0, 74.3, 61.5, 13.0, 10.2, 27.9, 86.9]}, "frequency": [98, 106, 119, 131, 94, 113, 129, 121, 98, 116, 100, 120, 120, 111, 114, 95, 119, 84, 114, 111, 118, 115, 106, 119, 124, 142, 121, 105, 119, 109, 122, 110, 112, 101, 98, 107, 107, 124, 116], "frequency_pct": [15.63, 16.91, 18.98, 20.89, 14.99, 18.02, 20.57, 19.3, 15.63, 18.5, 15.95, 19.14, 19.14, 17.7, 18.18, 15.15, 18.98, 13.4, 18.18, 17.7, 18.82, 18.34, 16.91, 18.98, 19.78, 22.65, 19.3, 16.75, 18.98, 17.38, 19.46, 17.54, 17.86, 16.11, 15.63, 17.07, 17.07, 19.78, 18.5], "recency": [6, 4, 10, 0, 3, 2, 1, 8, 0, 2, 2, 2, 5, 12, 0, 13, 7, 6, 16, 0, 2, 4, 1, 0, 1, 2, 5, 5, 3, 1, 0, 3, 8, 0, 4, 9, 18, 1, 1], "last10": [{"concurso": 1609, "fecha": "17/02/2026 00:00", "balls": [4, 9, 15, 20, 24, 31, 34], "suma": 137}, {"concurso": 1608, "fecha": "14/02/2026 00:00", "balls": [4, 7, 23, 25, 30, 38, 39], "suma": 166}, {"concurso": 1607, "fecha": "10/02/2026 00:00", "balls": [6, 10, 11, 12, 21, 24, 26], "suma": 110}, {"concurso": 1606, "fecha": "07/02/2026 00:00", "balls": [5, 7, 10, 15, 25, 29, 32], "suma": 123}, {"concurso": 1605, "fecha": "07/02/2026 00:00", "balls": [2, 7, 11, 22, 26, 34, 35], "suma": 137}, {"concurso": 1604, "fecha": "28/01/2026 00:00", "balls": [10, 13, 15, 24, 27, 28, 39], "suma": 156}, {"concurso": 1603, "fecha": "26/01/2026 00:00", "balls": [1, 2, 7, 18, 29, 34, 39], "suma": 130}, {"concurso": 1602, "fecha": "24/01/2026 00:00", "balls": [12, 13, 17, 20, 31, 32, 35], "suma": 160}, {"concurso": 1601, "fecha": "20/01/2026 00:00", "balls": [4, 8, 11, 17, 32, 33, 39], "suma": 144}, {"concurso": 1600, "fecha": "17/01/2026 00:00", "balls": [1, 5, 7, 12, 20, 36, 38], "suma": 119}], "backtest": {"draws_evaluated": 581, "avg_best_hits": 4.207, "max_best_hits": 6, "ge3_pct": 99.5, "ge4_pct": 97.4, "ge5_pct": 24.1, "dist": {"0": 3, "1": 0, "2": 0, "3": 12, "4": 426, "5": 136, "6": 4, "7": 0}}, "wave_scores": [38.4404, 58.9888, 0.4221, 9.9423, 11.9719, 2.4974, 71.8049, 9.5202, 0.0457, 47.9148, 35.0178, 28.0408, 58.9888, 0.0, 45.5089, 0.0, 32.5661, 35.9887, 0.0, 25.5891, 2.5432, 23.0459, 0.4678, 38.4861, 10.3187, 25.5891, 35.9429, 35.9429, 45.8395, 0.4221, 23.0916, 41.9948, 9.4745, 59.4567, 46.5139, 2.4974, 0.0, 2.9195, 82.2045], "decay_scores": [16.7681, 20.0336, 7.3074, 43.8548, 24.3338, 18.7434, 66.742, 13.8269, 23.1661, 40.7256, 32.0469, 29.3831, 18.683, 6.6383, 51.3895, 4.9706, 20.0744, 14.1629, 2.8051, 38.7357, 24.789, 18.825, 23.594, 47.3136, 38.3168, 34.5666, 16.1307, 13.0202, 33.1132, 19.7421, 31.507, 27.3581, 8.001, 46.5704, 29.4906, 5.773, 1.5618, 32.5505, 53.3853], "lag_scores": [23.8095, 47.619, 0.0, 0.0, 23.8095, 23.8095, 71.4286, 0.0, 0.0, 71.4286, 47.619, 47.619, 47.619, 0.0, 47.619, 0.0, 23.8095, 23.8095, 0.0, 23.8095, 23.8095, 23.8095, 0.0, 47.619, 23.8095, 47.619, 23.8095, 23.8095, 47.619, 0.0, 23.8095, 47.619, 0.0, 47.619, 47.619, 0.0, 0.0, 0.0, 47.619]};
+</script>
+</body>
+
+</html>

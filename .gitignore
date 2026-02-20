@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Env
+.venv
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+
+# Large binary files - not needed in deploy
+*.pdf
+files.zip
+PESOS_RETRO_STD.csv
+pesosmelate.csv
+pesosrevancha.csv
+Retro_catalogo_pesos_por_set.csv
+Melate-Retronatural_limpio_OK.csv
+Melate-Retronatural_limpio_OK_con_agregados.csv
+todo_unido*.pdf
+mela4.pdf
+
+# Dev / temp outputs
+prediction_output*.txt
+prediction_result.txt
+gen_log*.txt
+col_check.txt
+tmp_*.txt
+backtest_comparison_log.txt
+update_log.txt
+analysis_results.txt
+post_mortem_output.txt
+post_mortem_results.txt
+
+# Jupyter
+src/definitivo_retro_v3_ref.ipynb
+
+# External model zip
+external_model/*.zip
